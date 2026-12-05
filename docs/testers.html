@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Autónomo · Testers</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--blue:#3b6fd4;--ink:#1a2233;--muted:#5b6578;--bg:#eef0f5;--warn:#fff4d6;--warnb:#e8b923}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.7rem;margin:.2em 0 .1em}
+h2{font-size:1.15rem;margin:1.6em 0 .4em}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:#fff;border:1px solid #dde1ea;border-radius:16px;padding:18px;margin:14px 0}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;margin-right:8px}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--blue);color:#fff;font-weight:700;padding:14px 16px;border-radius:12px;margin-top:12px}
+.wait{background:var(--warn);border:1px solid var(--warnb);border-radius:12px;padding:12px 14px;margin:14px 0;font-weight:600}
+.lang{display:flex;gap:8px;margin-bottom:8px}
+.lang button{border:1px solid #c9cfdb;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+small{color:var(--muted)}
+[data-l]{display:none}
+body[data-lang=es] [data-l=es],body[data-lang=en] [data-l=en]{display:block}
+body[data-lang=es] span[data-l=es],body[data-lang=en] span[data-l=en]{display:inline}
+</style>
+</head>
+<body data-lang="es">
+<main>
+<div class="lang" role="group" aria-label="Idioma / Language">
+<button type="button" data-set="es" aria-pressed="true">Español</button>
+<button type="button" data-set="en" aria-pressed="false">English</button>
+</div>
+
+<h1>Mi Autónomo</h1>
+<p class="lead" data-l="es">Ayúdame a probar la app: calcula el IVA (modelo 303), el IRPF (modelo 130) y la cuota de autónomo cada trimestre. Solo necesitas un móvil Android y una cuenta de Gmail.</p>
+<p class="lead" data-l="en">Help me test the app: it calculates VAT (form 303), income tax (form 130) and the self-employed fee each quarter for Spanish freelancers. You only need an Android phone and a Gmail account.</p>
+
+<div class="card">
+<h2 style="margin-top:0"><span class="n">1</span><span data-l="es">Únete al grupo de testers</span><span data-l="en">Join the testers group</span></h2>
+<p data-l="es">Pulsa el botón e inicia sesión con tu Gmail. No recibirás mensajes del grupo.</p>
+<p data-l="en">Tap the button and sign in with your Gmail. The group sends no messages.</p>
+<a class="btn" href="https://groups.google.com/g/mi-autonomo-testers" target="_blank" rel="noopener"><span data-l="es">Unirme al grupo</span><span data-l="en">Join the group</span></a>
+</div>
+
+<div class="wait">
+<span data-l="es">⏳ Espera 10-15 minutos antes del paso 2: Google tarda en reconocer tu cuenta.</span>
+<span data-l="en">⏳ Wait 10-15 minutes before step 2: Google needs a moment to recognise your account.</span>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0"><span class="n">2</span><span data-l="es">Hazte tester e instala</span><span data-l="en">Become a tester and install</span></h2>
+<p data-l="es">Desde el móvil Android y con la <b>misma cuenta</b> de Gmail, abre el enlace, pulsa «Hacerme tester» e instala la app desde Google Play.</p>
+<p data-l="en">On your Android phone, with the <b>same</b> Gmail account, open the link, tap “Become a tester” and install the app from Google Play.</p>
+<a class="btn" href="https://play.google.com/apps/testing/com.educacc.miautonomo" target="_blank" rel="noopener"><span data-l="es">Hacerme tester</span><span data-l="en">Become a tester</span></a>
+<p><small data-l="es">Si el enlace dice que no está disponible, espera un poco más y vuelve a intentarlo.</small><small data-l="en">If the link says it is unavailable, wait a little longer and try again.</small></p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0"><span class="n">3</span><span data-l="es">Mantén la app instalada 14 días</span><span data-l="en">Keep the app installed for 14 days</span></h2>
+<p data-l="es">Es el requisito de Google para poder publicarla. Si puedes, ábrela de vez en cuando; no hace falta nada más. ¡Gracias!</p>
+<p data-l="en">This is Google’s requirement to publish it. If you can, open it now and then; nothing else is needed. Thank you!</p>
+</div>
+
+<p><small data-l="es">Tus datos se guardan solo en tu dispositivo. <a href="../privacidad.html">Política de privacidad</a></small><small data-l="en">Your data stays on your device only. <a href="../privacidad.html">Privacy policy</a></small></p>
+</main>
+<script>
+(function(){
+var b=document.querySelectorAll('.lang button');
+function set(l){document.body.setAttribute('data-lang',l);document.documentElement.lang=l;b.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.set===l)});}
+b.forEach(function(x){x.addEventListener('click',function(){set(x.dataset.set)})});
+if(/^en/i.test(navigator.language||''))set('en');
+})();
+</script>
+</body>
+</html>
