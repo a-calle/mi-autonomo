@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.educacc.miautonomo'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.educacc.miautonomo'
+        minSdk 23
+        targetSdk 34
+        versionCode (System.getenv('RUN_NUMBER') ?: '1').toInteger()
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file('../../.github/keystore/prueba.keystore')
+            storePassword 'miautonomo'
+            keyAlias 'miautonomo'
+            keyPassword 'miautonomo'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
