@@ -71,7 +71,12 @@ body[data-mode="demo"] .demo-banner{display:flex}
 body[data-mode="demo"] .nav{--accent:#1d7a43;--accent-ink:#fff}
 body[data-mode="demo"] .nav::before{content:"MODO DEMO · DATOS DE PRUEBA";grid-column:1/-1;text-align:center;font-weight:800;letter-spacing:.14em;font-size:.68rem;color:#1d7a43;background:#d4efdc;border-radius:6px;padding:2px 0}
 body[data-mode="demo"] .sum{border-color:#2e9e5b;border-style:dashed}
-body[data-mode="demo"] .c-acc{display:none}
+body[data-mode="demo"] .acc-top,body[data-mode="demo"] #accMsg{display:none}
+.acc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:8px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:.88rem}
+.acc-top .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.acc-top.on .dot{background:#2e9e5b}
+.acc-top .grow{flex:1}
+.acc-top .btn{padding:7px 12px;min-height:0;font-size:.85rem}
 .dlrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 </style>
 <style>
@@ -91,6 +96,8 @@ body[data-mode="demo"] .c-acc{display:none}
   </div>
   <span class="tag" id="modeTag">Demo con datos de ejemplo</span>
 </header>
+<div class="acc-top" id="accTop"><span class="dot" aria-hidden="true"></span><span id="accTxt"></span><span class="grow"></span><button class="btn" type="button" id="accIn">Entrar con Google</button><button class="btn ghost" type="button" id="accSync" hidden>Sincronizar</button><button class="btn ghost" type="button" id="accOut" hidden>Salir</button></div>
+<div class="muted" id="accMsg" role="status" style="margin:-4px 2px 8px"></div>
 <div class="mode" id="mode" role="tablist" aria-label="Modo"><button type="button" role="tab" data-m="real">Pantalla real</button><button type="button" role="tab" data-m="demo">Pantalla demo</button></div>
 <div class="qs" role="tablist" aria-label="Trimestre" id="qs"></div>
 
@@ -149,12 +156,6 @@ body[data-mode="demo"] .c-acc{display:none}
   <dl class="calc" id="cTu"></dl>
   <div class="note n-warn" id="tuPend" hidden></div>
   <div class="muted" style="margin-top:10px">No cuenta el IVA, que nunca es tuyo. El IRPF es el 20 % a cuenta; el real se ajusta en la Renta.</div>
-</section>
-<section class="card c-acc pg pg-res">
-  <h2>Tus datos en la nube</h2>
-  <div class="muted" id="accTxt"></div>
-  <div class="dlrow"><button class="btn" type="button" id="accIn">Entrar con Google</button><button class="btn ghost" type="button" id="accSync" hidden>Sincronizar ahora</button><button class="btn ghost" type="button" id="accOut" hidden>Salir</button></div>
-  <div class="muted" id="accMsg" role="status" style="margin-top:8px"></div>
 </section>
 <section class="card c-ss pg pg-imp">
   <h2>Tu cuota de autónomos</h2>
@@ -812,9 +813,8 @@ function accUi(){
   var live=tok&&Date.now()<tokExp;
   $('accIn').hidden=!on||live;$('accIn').textContent=linked?'Reconectar con Google':'Entrar con Google';
   $('accSync').hidden=!live;$('accOut').hidden=!(linked||live);
-  $('accTxt').textContent=!on?'Sincronización con Google no disponible en esta versión. Tus datos se guardan solo en este dispositivo; usa el Excel para copiarlos.':
-    live?'Conectado. Tus datos se guardan en una carpeta privada de tu Google Drive y se ven igual en tu móvil y en tu ordenador.':
-    linked?'Cuenta vinculada. Pulsa Reconectar para seguir sincronizando.':'Entra con tu cuenta de Google para ver tus datos en el móvil y en el ordenador. Se guardan en tu Drive, en una carpeta que solo usa esta app.';
+  $('accTxt').textContent=!on?'Solo en este dispositivo':live?'Sincronizado con tu Google':linked?'Cuenta de Google vinculada':'Guarda tus datos en tu Google';
+  $('accTop').className='acc-top'+(live?' on':'');
 }
 function loadGis(cb){
   if(window.google&&google.accounts&&google.accounts.oauth2)return cb();
