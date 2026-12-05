@@ -1,11 +1,11 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.educacc.miautonomo'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.educacc.miautonomo'
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode Integer.parseInt(System.getenv('RUN_NUMBER') ?: '1')
         versionName '1.0'
     }
