@@ -21,7 +21,8 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: gradle --no-daemon assembleRelease bundleRelease
       - name: Rename
-        run: cp android/app/build/outputs/apk/release/app-release.apk mi-autonomo.apk
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk mi-autonomo.apk
           cp android/app/build/outputs/bundle/release/app-release.aab mi-autonomo.aab
       - uses: actions/upload-artifact@v4
         with: { name: mi-autonomo-apk, path: mi-autonomo.apk }
