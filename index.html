@@ -837,6 +837,7 @@ function gfetch(url,o){
   return fetch(url,o).then(function(r){if(r.status===401){tok=null;accUi();throw new Error('auth');}if(!r.ok)throw new Error('http '+r.status);return r;});
 }
 function payload(){return JSON.stringify({v:1,movs:state.movs,del:state.del||{},base:state.base,plana:!!state.plana,bu:state.bu||0,updated:Date.now()});}
+function sig(o){var d=o.del||{};return JSON.stringify([(o.movs||[]).map(function(m){return m.id+':'+(m.u||0)+':'+m.base+':'+m.cob;}).sort(),Object.keys(d).sort().map(function(k){return k+':'+d[k];}),o.base,!!o.plana,o.bu||0]);}
 function mergeRemote(rem){
   var del={},k;
   [rem.del||{},state.del||{}].forEach(function(d){for(k in d)del[k]=Math.max(del[k]||0,d[k]);});
@@ -857,8 +858,10 @@ function syncNow(manual){
     return gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media').then(function(r){return r.json();}).then(function(rem){return {id:f.id,rem:rem};});
   }).then(function(x){
     if(mode!=='real')throw new Error('mode');
-    if(x&&x.rem&&Array.isArray(x.rem.movs)){inMerge=true;try{mergeRemote(x.rem);save();}finally{inMerge=false;}render();}
+    var same=false;
+    if(x&&x.rem&&Array.isArray(x.rem.movs)){inMerge=true;try{mergeRemote(x.rem);save();}finally{inMerge=false;}render();same=sig(x.rem)===sig(state);}
     var body=payload();
+    if(x&&same)return null;
     if(x)return gfetch('https://www.googleapis.com/upload/drive/v3/files/'+x.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
     var bd='ma'+Date.now(),meta=JSON.stringify({name:FILE,parents:['appDataFolder']});
     return gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},
@@ -869,10 +872,20 @@ function syncNow(manual){
     $('accMsg').textContent=e&&e.message==='auth'?'Sesión de Google caducada. Pulsa Reconectar.':e&&e.message==='mode'?'':'No se ha podido sincronizar. Los datos siguen guardados en este dispositivo.';
   }).then(function(){syncBusy=false;accUi();});
 }
-function schedSync(){
-  if(mode!=='real'||!GCLIENT||!(tok&&Date.now()<tokExp))return;
-  clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(false);},2500);
+function linkedNow(){try{return localStorage.getItem('ma-google')==='1';}catch(e){return false;}}
+function trySilent(){
+  if(mode!=='real'||!GCLIENT||!linkedNow()||syncBusy)return;
+  if(tok&&Date.now()<tokExp){syncNow(false);return;}
+  getToken(false,function(ok){if(ok)syncNow(false);else{accUi();$('accMsg').textContent='Pulsa «Reconectar con Google» para sincronizar.';}});
 }
+function schedSync(){
+  if(mode!=='real'||!GCLIENT||!linkedNow())return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(function(){trySilent();},2500);
+}
+var PULL=window.MA_PULL_MS||60000;
+setInterval(function(){if(!document.hidden)trySilent();},PULL);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)trySilent();});
+setTimeout(trySilent,1200);
 $('accIn').addEventListener('click',function(){$('accMsg').textContent='';getToken(true,function(ok){if(ok)syncNow(false);else $('accMsg').textContent='No se ha podido conectar con Google.';});});
 $('accSync').addEventListener('click',function(){syncNow(true);});
 $('accOut').addEventListener('click',function(){
