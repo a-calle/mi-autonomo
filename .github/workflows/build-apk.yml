@@ -19,9 +19,10 @@ jobs:
         working-directory: android
         env:
           RUN_NUMBER: ${{ github.run_number }}
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease bundleRelease
       - name: Rename
         run: cp android/app/build/outputs/apk/release/app-release.apk mi-autonomo.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab mi-autonomo.aab
       - uses: actions/upload-artifact@v4
         with: { name: mi-autonomo-apk, path: mi-autonomo.apk }
       - name: Publish release
@@ -29,5 +30,7 @@ jobs:
         with:
           tag_name: apk-${{ github.run_number }}
           name: Mi Autónomo APK ${{ github.run_number }}
-          files: mi-autonomo.apk
+          files: |
+            mi-autonomo.apk
+            mi-autonomo.aab
           make_latest: true
