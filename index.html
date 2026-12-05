@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#3f6fcf"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><script>window.MA_GOOGLE_CLIENT_ID="776469817435-19pdmfd6j264qtggbuq8s0geb9kq2s57.apps.googleusercontent.com";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Autónomo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: columna única tipo app de móvil; resumen arriba, movimientos, desglose por modelo, calendario. */
+:root{--bg:#eef0f4;--surface:#fff;--ink:#1a2233;--muted:#5c667a;--line:#d6dbe6;--accent:#3f6fcf;--accent-ink:#fff;--soft:#e4e9f6;--ok:#1f7a4d;--warn:#a85b06;--crit:#b3261e;--iva:#7a3fb5;--irpf:#c2560a;--iva-soft:#f0e6fa;--irpf-soft:#fdebd9;--ing-soft:#e0f3e8;--gas-soft:#fbe4e2;--ss:#1f6fb0;--ss-soft:#e1eef9;--warn-soft:#fdf0d8;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151c;--surface:#1a212b;--ink:#e8ecf4;--muted:#9aa5b8;--line:#2b3442;--accent:#9db4f0;--accent-ink:#0e1730;--soft:#1c2740;--ok:#5fd39a;--warn:#f0a54a;--crit:#ff8a80;--iva:#c9a2f2;--irpf:#f5a45c;--iva-soft:#2d1f40;--irpf-soft:#3a2613;--ing-soft:#16321f;--gas-soft:#3b1d1b;--ss:#7fb7ee;--ss-soft:#182a3d;--warn-soft:#3a2d12;}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151c;--surface:#1a212b;--ink:#e8ecf4;--muted:#9aa5b8;--line:#2b3442;--accent:#9db4f0;--accent-ink:#0e1730;--soft:#1c2740;--ok:#5fd39a;--warn:#f0a54a;--crit:#ff8a80;--iva:#c9a2f2;--irpf:#f5a45c;--iva-soft:#2d1f40;--irpf-soft:#3a2613;--ing-soft:#16321f;--gas-soft:#3b1d1b;--ss:#7fb7ee;--ss-soft:#182a3d;--warn-soft:#3a2d12;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h2{font-size:1.15rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.muted{color:var(--muted);font-size:.875rem}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.crit{color:var(--crit)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="demo-banner" id="demoBanner" role="note"><b>DEMO</b><span>Modo de prueba.<br>Aquí puedes simular: nada es real.</span></div>
+
+<style>
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:1.7rem;line-height:1.1}
+.tag{font-size:.75rem;font-weight:600;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:2px 8px}
+.tag.real{color:var(--accent);border:1px solid var(--accent)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.mode button{padding:9px 0;border-radius:9px;border:2px solid transparent;background:transparent;font-weight:600}
+.mode.vw{margin:12px 0 6px}
+.mode button[aria-selected="true"]{background:var(--soft);color:var(--ink);border-color:var(--accent)}
+.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qs button{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.qs button[aria-selected="true"]{background:var(--soft);color:var(--ink);border:2px solid var(--accent)}
+</style>
+<style>
+main{padding-bottom:110px}
+body:not([data-tab="res"]) .pg-res,body:not([data-tab="mov"]) .pg-mov,body:not([data-tab="imp"]) .pg-imp,body:not([data-tab="pla"]) .pg-pla{display:none}
+body[data-tab="pla"] #qs{display:none}
+main>p.muted{order:9}
+.mode{padding:3px;margin:8px 0 10px}.mode button{padding:7px 0}
+.c-iva{order:1}.c-irpf{order:2}.c-ss{order:3}.c-pend{order:4}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--accent);box-shadow:0 -6px 18px rgba(20,30,60,.22);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:480px;margin:0 auto;border-radius:18px 18px 0 0}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border:0;border-radius:12px;background:transparent;font-size:.78rem;font-weight:700;color:var(--accent-ink);opacity:.88}
+.nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-selected="true"]{background:var(--accent-ink);color:var(--accent);opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.srch{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0 4px}
+</style>
+<style>
+body[data-mode="demo"]{--bg:#d4efdc}
+@media (prefers-color-scheme:dark){body[data-mode="demo"]{--bg:#12301f}}
+body[data-mode="demo"]::before{content:"";position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='200'%3E%3Ctext x='130' y='110' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-weight='800' font-size='64' letter-spacing='8' fill='%231d7a43' fill-opacity='.10' transform='rotate(-24 130 100)'%3EDEMO%3C/text%3E%3C/svg%3E");pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+body[data-mode="demo"] #modeTag{display:none}
+.demo-banner{display:none;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#2e9e5b,#1d7a43);color:#fff;box-shadow:0 4px 14px rgba(29,122,67,.35)}
+body[data-mode="demo"] .demo-banner{display:flex}
+.demo-banner b{font-family:var(--display);font-size:2.6rem;line-height:1;font-weight:800;letter-spacing:.18em}
+.demo-banner span{font-size:.9rem;line-height:1.25;font-weight:600;opacity:.95}
+body[data-mode="demo"] .nav{--accent:#1d7a43;--accent-ink:#fff}
+body[data-mode="demo"] .nav::before{content:"MODO DEMO · DATOS DE PRUEBA";grid-column:1/-1;text-align:center;font-weight:800;letter-spacing:.14em;font-size:.68rem;color:#1d7a43;background:#d4efdc;border-radius:6px;padding:2px 0}
+body[data-mode="demo"] .sum{border-color:#2e9e5b;border-style:dashed}
+body[data-mode="demo"] .c-acc{display:none}
+.dlrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+</style>
+<style>
+@media (min-width:900px){
+  main{max-width:1040px;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px}
+  main>:not(section.card){grid-column:1/-1}
+  main>section.c-mov{grid-column:1/-1}
+  main>p.muted{order:9}
+  .nav{max-width:1040px;left:50%;right:auto;width:100%;transform:translateX(-50%)}
+  .big{font-size:2.8rem}
+}
+</style>
+<header>
+  <div>
+    <h1 style="display:flex;align-items:center;gap:10px"><svg class="logo" viewBox="0 0 512 512" width="34" height="34" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#3f6fcf"/><g transform="translate(256 256) rotate(-90)" fill="none" stroke-width="78"><circle r="112" stroke="#fff"/><circle r="112" stroke="#b79df0" stroke-dasharray="105 703.7"/><circle r="112" stroke="#f5a65b" stroke-dasharray="84 703.7" stroke-dashoffset="-105"/></g><path d="M214 258l30 30 58-66" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="-24 -14 930 130" height="24" role="img" aria-label="Mi Autónomo"><g fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)" stroke="#1a2233"><path d="M0 93V4L30 58L60 4V93"/></g><g transform="translate(96 0)" stroke="#1a2233"><path d="M0 37V93"/><path d="M0 8V9" stroke="#f5a65b"/></g><g transform="translate(160 0)" stroke="#3f6fcf"><path d="M0 93L32 6L64 93M14 66H50"/></g><g transform="translate(260 0)" stroke="#3f6fcf"><path d="M0 37V68A25 25 0 0 0 50 68V37M50 68V93"/></g><g transform="translate(346 0)" stroke="#3f6fcf"><path d="M12 6V78Q12 93 30 93M0 37H30"/></g><g transform="translate(412 0)" stroke="#3f6fcf"><circle cx="28" cy="65" r="28"/><path d="M20 20L36 6" stroke="#f5a65b"/></g><g transform="translate(504 0)" stroke="#3f6fcf"><path d="M0 37V93M0 62A25 25 0 0 1 50 62V93"/></g><g transform="translate(590 0)" stroke="#3f6fcf"><circle cx="28" cy="65" r="28"/></g><g transform="translate(682 0)" stroke="#3f6fcf"><path d="M0 37V93M0 62A22 22 0 0 1 44 62V93M44 62A22 22 0 0 1 88 62V93"/></g><g transform="translate(806 0)" stroke="#3f6fcf"><circle cx="28" cy="65" r="28"/><path d="M28 37A28 28 0 0 1 56 65" stroke="#b79df0"/></g></g></svg></h1>
+    <div class="muted">Autónomo en estimación directa · ejercicio 2026</div>
+  </div>
+  <span class="tag" id="modeTag">Demo con datos de ejemplo</span>
+</header>
+<div class="mode" id="mode" role="tablist" aria-label="Modo"><button type="button" role="tab" data-m="real">Pantalla real</button><button type="button" role="tab" data-m="demo">Pantalla demo</button></div>
+<div class="qs" role="tablist" aria-label="Trimestre" id="qs"></div>
+
+<style>
+.sum{display:flex;flex-direction:column;gap:12px}
+.sum .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.big{font-family:var(--display);font-size:2.4rem;font-weight:700;line-height:1}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split div{border-radius:10px;padding:10px 12px;color:var(--ink)}
+.split b{display:block;font-size:1.15rem}
+.sum{background:var(--soft);border-color:var(--line)}
+.sum .pill{background:var(--surface)}
+.t-iva{background:var(--iva-soft);border-left:5px solid var(--iva)}.t-iva b{color:var(--iva)}
+.t-irpf{background:var(--irpf-soft);border-left:5px solid var(--irpf)}.t-irpf b{color:var(--irpf)}
+.pdf{background:var(--surface);color:var(--accent);border-color:var(--accent);align-self:flex-start}
+.c-iva{border-top:5px solid var(--iva)}.c-iva h2{color:var(--iva)}
+.c-irpf{border-top:5px solid var(--irpf)}.c-irpf h2{color:var(--irpf)}
+.c-mov{border-top:5px solid var(--ok)}.c-cal{border-top:5px solid var(--accent)}
+</style>
+<section class="card sum pg pg-res" aria-live="polite">
+  <div class="top"><span class="muted" id="sumLabel"></span><span class="pill" id="sumPill"></span></div>
+  <div><div class="muted">Aparta para Hacienda</div><div class="big" id="sumTotal"></div></div>
+  <div class="split">
+    <div class="t-iva"><span class="muted">IVA · modelo 303</span><b id="sumIva"></b><span class="muted" id="sumIvaNote"></span></div>
+    <div class="t-irpf"><span class="muted">IRPF · modelo 130</span><b id="sumIrpf"></b><span class="muted" id="sumIrpfNote"></span></div>
+  </div>
+  <div class="muted" id="sumDeadline"></div>
+  <div class="pill ok" id="sumDemo" hidden style="align-self:flex-start;font-weight:800;letter-spacing:.12em">DEMO · simulación</div>
+  <button class="btn pdf" type="button" id="pdfBtn" hidden>Descargar resumen en PDF</button>
+  <button class="btn pdf" type="button" id="xlsBtn" hidden>Descargar en Excel</button>
+  <div id="pdfMsg" role="status"></div>
+</section>
+
+<style>
+.c-tuyo{border-top:5px solid var(--accent)}
+.c-ss{border-top:5px solid var(--ss)}.c-ss h2{color:var(--ss)}
+.c-pend{border-top:5px solid var(--warn)}.c-pend h2{color:var(--warn)}
+.big2{font-family:var(--display);font-size:1.9rem;font-weight:700;line-height:1.1;margin:8px 0 0}
+.note{border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:.9rem}
+.note.n-warn{background:var(--warn-soft)}.note.n-ss{background:var(--ss-soft)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:500;margin:10px 0 0}
+.fld input[type=number]{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:.875rem;color:var(--muted);margin:10px 0 0}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.pl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pl li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px;border-radius:10px;background:var(--warn-soft)}
+.pl .amt{font-weight:600;text-align:right}
+.pl .full{grid-column:1/-1}
+.pl .btn{grid-column:1/-1;justify-self:start;padding:6px 12px;font-size:.85rem;margin-top:4px}
+</style>
+<section class="card c-tuyo pg pg-res" aria-live="polite">
+  <h2>Lo que realmente es tuyo</h2>
+  <div class="muted" id="tuLabel"></div>
+  <div class="big2" id="tuBig"></div>
+  <div class="muted" id="tuMes"></div>
+  <dl class="calc" id="cTu"></dl>
+  <div class="note n-warn" id="tuPend" hidden></div>
+  <div class="muted" style="margin-top:10px">No cuenta el IVA, que nunca es tuyo. El IRPF es el 20 % a cuenta; el real se ajusta en la Renta.</div>
+</section>
+<section class="card c-acc pg pg-res">
+  <h2>Tus datos en la nube</h2>
+  <div class="muted" id="accTxt"></div>
+  <div class="dlrow"><button class="btn" type="button" id="accIn">Entrar con Google</button><button class="btn ghost" type="button" id="accSync" hidden>Sincronizar ahora</button><button class="btn ghost" type="button" id="accOut" hidden>Salir</button></div>
+  <div class="muted" id="accMsg" role="status" style="margin-top:8px"></div>
+</section>
+<section class="card c-ss pg pg-imp">
+  <h2>Tu cuota de autónomos</h2>
+  <div class="muted">Seguridad Social · se regulariza al cerrar el año</div>
+  <label class="fld" for="cBase">Base por la que cotizas ahora (€ al mes)<input id="cBase" type="number" inputmode="decimal" min="653.59" max="5101.2" step="0.01"></label>
+  <div class="err" id="cBaseErr" role="alert"></div>
+  <label class="chk" for="cPlana"><input type="checkbox" id="cPlana">Tengo tarifa plana (no se regulariza)</label>
+  <dl class="calc" id="cSS"></dl>
+  <div class="note n-ss" id="ssNote"></div>
+  <div class="muted" style="margin-top:10px">Estimación con las tablas de 2026 (31,5 % con MEI) y los ingresos que has anotado. La Seguridad Social usa los que declares a Hacienda. Anota lo que pagas de cuota como gasto sin IVA.</div>
+</section>
+<section class="card c-pend pg pg-imp">
+  <h2>Facturas sin cobrar</h2>
+  <div class="muted" id="pdSum"></div>
+  <ul class="pl" id="pdList"></ul>
+  <button class="btn ghost" type="button" id="penMore" hidden style="margin-top:10px;width:100%"></button>
+  <div class="muted" id="pdEmpty" hidden>No tienes facturas pendientes de cobro.</div>
+  <p class="muted" style="margin:10px 0 0">Salvo en el criterio de caja, pagas el IVA de una factura cuando la emites, la hayas cobrado o no. Si pasan 6 meses sin cobrarla, puedes pedir a Hacienda que te devuelva ese IVA. Antes tienes que reclamar el pago al cliente y cumplir otros requisitos: consúltalo con tu gestor.</p>
+</section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.btn{padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.list .amt{font-weight:600;text-align:right}
+.list .ing{color:var(--ok)}.list .gas{color:var(--crit)}
+.list li{padding:10px;border-top:0;border-radius:10px;margin-top:6px}
+.list li.l-ing{background:var(--ing-soft)}.list li.l-gas{background:var(--gas-soft)}
+.btn.danger{background:transparent;color:var(--crit);border-color:var(--crit)}
+.hb{display:flex;gap:8px}.seg label{position:relative}.prev{font-size:.85rem;font-weight:600;min-height:1.3em}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.list .x{grid-column:2;justify-self:end;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0;font-size:.8rem}
+.form{display:none;flex-direction:column;gap:10px;padding:12px;background:var(--soft);border-radius:12px;margin-bottom:10px}
+.form.open{display:flex}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:500;min-width:0}
+.form input,.form select{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:100%;min-width:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg input{position:absolute;opacity:0;width:auto}
+.seg span{display:block;text-align:center;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.seg input:checked+span{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--crit);font-size:.85rem;min-height:1.2em}
+.form label.chk{flex-direction:row;align-items:center;margin:0}
+.form .chk input{width:18px;height:18px;padding:0}
+</style>
+<section class="card c-mov pg pg-mov">
+  <div class="head"><h2>Facturas y gastos</h2><span class="hb"><button class="btn ghost" id="scanBtn" type="button" hidden>Escanear</button><button class="btn" id="addBtn" type="button">Añadir</button></span></div>
+  <input type="file" id="fileIn" hidden>
+  <div class="muted" id="scanMsg" role="status"></div>
+  <form class="form" id="form" novalidate>
+    <div class="seg" role="radiogroup" aria-label="Tipo">
+      <label><input type="radio" name="tipo" id="tIng" value="ing" checked><span>Ingreso</span></label>
+      <label><input type="radio" name="tipo" id="tGas" value="gas"><span>Gasto</span></label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="El importe que tienes">
+      <label><input type="radio" name="modo" id="mSin" value="sin" checked><span>Sin IVA</span></label>
+      <label><input type="radio" name="modo" id="mCon" value="con"><span>Con IVA</span></label>
+    </div>
+    <label for="fConcepto">Concepto<input id="fConcepto" maxlength="40" placeholder="Factura a cliente"></label>
+    <div class="row">
+      <label for="fBase"><span id="fBaseLab">Importe sin IVA (€)</span><input id="fBase" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <label for="fFecha">Fecha<input id="fFecha" type="date" min="2026-01-01" max="2026-12-31"></label>
+    </div>
+    <div class="row">
+      <label for="fIva">IVA<select id="fIva"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">0 % o exento</option></select></label>
+      <label for="fRet" id="retWrap">Retención IRPF<select id="fRet"><option value="15">15 %</option><option value="7">7 %</option><option value="0">Sin retención</option></select></label>
+    </div>
+    <label class="chk" id="cobWrap" for="fCob"><input type="checkbox" id="fCob" checked>Ya la he cobrado</label>
+    <div class="prev" id="fPrev"></div>
+    <div class="err" id="fErr" role="alert"></div>
+    <div class="row"><button class="btn ghost" type="button" id="cancelBtn">Cancelar</button><button class="btn" type="submit">Guardar</button></div>
+  </form>
+  <div class="mode vw" id="vw" role="tablist" aria-label="Qué movimientos ver"><button type="button" role="tab" data-v="q">Este trimestre</button><button type="button" role="tab" data-v="all">Todo el año</button></div>
+  <input class="srch" id="srch" type="search" placeholder="Buscar por concepto" aria-label="Buscar por concepto">
+  <div class="muted" id="listCount"></div>
+  <ul class="list" id="list"></ul>
+  <button class="btn ghost" type="button" id="moreBtn" hidden style="margin-top:10px;width:100%">Ver más</button>
+  <div class="muted" id="listEmpty" hidden></div>
+  <div class="actions"><button class="btn danger" type="button" id="clearBtn">Borrar todo</button><button class="btn ghost" type="button" id="copyBtn">Copiar datos de la real</button><button class="btn ghost" type="button" id="resetBtn">Cargar datos inventados</button></div>
+  <div class="dlrow"><button class="btn pdf" type="button" id="pdfBtn2" hidden>Descargar PDF</button><button class="btn pdf" type="button" id="xlsBtn2" hidden>Descargar Excel</button></div>
+  <div class="dlrow"><button class="btn pdf" type="button" id="tplBtn" hidden>Plantilla para importar</button><button class="btn pdf" type="button" id="impBtn">Importar desde Excel</button><input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden></div>
+  <div class="muted" id="modeMsg" role="status"></div>
+</section>
+
+<style>
+.calc{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:10px 0 0}
+.calc dt{color:var(--muted)}
+.calc dd{margin:0;text-align:right;font-weight:500}
+.calc .tot{border-top:1px solid var(--line);padding-top:8px;font-weight:700;color:var(--ink)}
+</style>
+<section class="card c-iva pg pg-imp">
+  <h2>Modelo 303 · IVA del trimestre</h2>
+  <dl class="calc" id="c303"></dl>
+</section>
+<section class="card c-irpf pg pg-imp">
+  <h2>Modelo 130 · pago a cuenta de IRPF</h2>
+  <div class="muted">Se calcula con lo acumulado desde enero.</div>
+  <dl class="calc" id="c130"></dl>
+</section>
+
+<style>
+.cal{list-style:none;margin:10px 0 0;padding:0}
+.cal li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cal label{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:.875rem;color:var(--muted)}
+.cal input{width:18px;height:18px;accent-color:var(--accent)}
+</style>
+<section class="card c-cal pg pg-pla">
+  <h2>Calendario de plazos</h2>
+  <ul class="cal" id="cal"></ul>
+  <p class="muted" style="margin:10px 0 0">En esta demo los avisos solo se guardan en este navegador, no se envía ninguna notificación.</p>
+</section>
+
+<p class="muted">Cálculo orientativo. No incluye recargo de equivalencia, módulos, prorrata, gastos de difícil justificación ni la deducción por rendimientos bajos. Los plazos se pasan al lunes si caen en fin de semana, pero no se tienen en cuenta festivos.</p>
+</main>
+<nav class="nav" id="nav" role="tablist" aria-label="Secciones">
+<button type="button" role="tab" data-t="res"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Resumen</button>
+<button type="button" role="tab" data-t="mov"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/></svg>Movimientos</button>
+<button type="button" role="tab" data-t="imp"><svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Impuestos</button>
+<button type="button" role="tab" data-t="pla"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plazos</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="ocr/tesseract.min.js"></script>
+<script>
+(function(){
+var Y=2026, KEYS={demo:'trimestre-demo-v1',real:'trimestre-real-v1'}, MKEY='trimestre-modo-v1', mode='real';
+try{if(localStorage.getItem(MKEY)==='demo')mode='demo';}catch(e){}
+var KEY=KEYS[mode];
+var GCLIENT=window.MA_GOOGLE_CLIENT_ID||'',tok=null,tokExp=0,tokClient=null,syncTimer=null,syncBusy=false,inMerge=false,FILE='mi-autonomo.json';
+function sample(){
+  var seed=11,out=[],id=0;
+  function rnd(){seed=(Math.imul(seed,1103515245)+12345)&0x7fffffff;return seed/0x7fffffff;}
+  function pick(a){return a[Math.floor(rnd()*a.length)];}
+  function add(t,c,f,b,iva,ret){out.push({id:'s'+(id++),tipo:t,concepto:c,fecha:f,base:b,iva:iva,ret:ret||0,cob:true});}
+  function d(m,day){return '2026-'+('0'+m).slice(-2)+'-'+('0'+day).slice(-2);}
+  var cli=[['Diseño web Clínica Olmo',21,15],['Mantenimiento Vivero Sur',21,0],['Campaña Bodegas Arce',21,15],['Clases particulares',0,0],['Web Taller Rueda',21,15],['Logotipo Panadería Luna',21,15],['Consultoría Estudio Vega',21,15],['Fotografía Hotel Mar',10,0],['Tienda online Vivero Sur',21,0],['Banner Gimnasio Fuerza',21,15],['Retoque fotos Inmobiliaria Sol',21,15],['Maquetación revista Costa',21,15],['Ilustración editorial Brisa',21,15],['Clases de inglés',0,0],['Vídeo corporativo Talleres Ruiz',21,15]];
+  var gas=[['Material de oficina',15,90,21],['Formación online',20,120,21],['Viaje a cliente',20,110,21],['Comida con cliente',18,70,10],['Gasolina',25,70,21],['Papelería e impresión',6,45,21],['Hosting y dominio',8,40,21],['Publicidad en redes',20,80,21],['Taxi y parking',6,30,21],['Mensajería',5,25,21],['Suscripción profesional',8,35,21],['Libros técnicos',12,55,4],['Reparación equipo',20,95,21],['Cafetería de trabajo',4,12,10]];
+  for(var m=1;m<=12;m++){
+    add('gas','Cuota de autónomos',d(m,28),294,0,0);
+    add('gas','Coworking',d(m,1),150,21,0);
+    add('gas','Teléfono e internet',d(m,5),45,21,0);
+    add('gas','Software de diseño',d(m,10),29,21,0);
+    for(var k=0;k<14;k++){var c=pick(cli);add('ing',c[0],d(m,1+Math.floor(rnd()*28)),Math.round((100+rnd()*700)/5)*5,c[1],c[2]);}
+    for(var j=0;j<34;j++){var g=pick(gas);add('gas',g[0],d(m,1+Math.floor(rnd()*28)),Math.round(g[1]+rnd()*(g[2]-g[1])),g[3],0);}
+  }
+  out=out.filter(function(x){return x.fecha<='2026-12-03';});
+  var junio=0;
+  out.forEach(function(x){if(x.tipo!=='ing')return;if(x.fecha>='2026-11-10')x.cob=false;if(junio<2&&x.fecha>='2026-06-01'&&x.fecha<='2026-06-30'){x.cob=false;junio++;}});
+  return out;
+}
+function load(){try{var r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.movs))return r;}catch(e){}return null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(!inMerge)schedSync();}
+var saved=load();
+var now=new Date();
+function fresh(){return {movs:mode==='demo'?sample():[],avisos:{},ver:3,base:933.33,plana:false};}
+var state=saved||fresh();
+if(!state.avisos)state.avisos={};
+function migrate(){if(state.ver!==3){var untouched=state.movs.length>0&&state.movs.every(function(m){return /^s\d+$/.test(m.id);});if(untouched)state.movs=sample();state.ver=3;}}
+migrate();
+if(!(state.base>0))state.base=933.33;
+state.plana=!!state.plana;
+var penAll=false,view='q',tab='res',shown=30,shownKey='';
+function setTab(t){tab=t;document.body.setAttribute('data-tab',t);Array.prototype.forEach.call($('nav').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-t')===t?'true':'false');});window.scrollTo(0,0);}
+var sel=now.getFullYear()===Y?Math.floor(now.getMonth()/3)+1:4;
+
+var eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+var dfmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'numeric'});
+var sfmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short'});
+function $(id){return document.getElementById(id);}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function qOf(f){return Math.floor((parseInt(f.slice(5,7),10)-1)/3)+1;}
+function opens(q){return q<4?new Date(Y,q*3,1):new Date(Y+1,0,1);}
+function deadline(q){var d=q<4?new Date(Y,q*3,20):new Date(Y+1,0,30);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d;}
+function daysTo(d){var a=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((d-a)/864e5);}
+
+function calc(){
+  var out={},carry=0,ingA=0,gasA=0,retA=0,paid=0;
+  for(var q=1;q<=4;q++){
+    var rep=0,sop=0;
+    state.movs.forEach(function(m){
+      if(qOf(m.fecha)!==q)return;
+      if(m.tipo==='ing'){rep+=m.base*m.iva/100;ingA+=m.base;retA+=m.base*m.ret/100;}
+      else{sop+=m.base*m.iva/100;gasA+=m.base;}
+    });
+    var comp=carry,r303=rep-sop-comp;carry=r303<0?-r303:0;
+    var rend=ingA-gasA,cuota=Math.max(0,rend*0.2),r130=cuota-retA-paid;
+    out[q]={rep:rep,sop:sop,comp:comp,r303:r303,ing:ingA,gas:gasA,rend:rend,cuota:cuota,ret:retA,prev:paid,r130:r130};
+    if(r130>0)paid+=r130;
+  }
+  return out;
+}
+function status(q){
+  var d=daysTo(deadline(q));
+  if(d<0)return {txt:'Plazo cerrado',cls:'pill'};
+  if(d===0)return {txt:'Último día',cls:'pill crit'};
+  return {txt:d===1?'Queda 1 día':'Quedan '+d+' días',cls:'pill '+(d<=7?'crit':d<=30?'warn':'ok')};
+}
+function dlRow(dl,t,v,tot){var a=el('dt',tot?'tot':'',t),b=el('dd',tot?'tot':'',v);dl.appendChild(a);dl.appendChild(b);}
+
+var TIPO=0.315;
+var TRAMOS=[[670,653.59,718.94],[900,718.95,900],[1166.69,849.67,1166.70],[1300,950.98,1300],[1500,960.78,1500],[1700,960.78,1700],[1850,1143.79,1850],[2030,1209.15,2030],[2330,1274.51,2330],[2760,1356.21,2760],[3190,1437.91,3190],[3620,1519.61,3620],[4050,1601.31,4050],[6000,1732.03,5101.20],[Infinity,1928.10,5101.20]];
+function tramoDe(m){m=Math.round(m*100)/100;for(var i=0;i<TRAMOS.length;i++){if(m<=TRAMOS[i][0])return {n:i+1,min:TRAMOS[i][1],max:TRAMOS[i][2]};}return {n:15,min:TRAMOS[14][1],max:TRAMOS[14][2]};}
+function ssCalc(r){
+  var out={ok:false,cuotaMes:state.base*TIPO,reg:0};
+  if(!(r.ing>0))return out;
+  var mens=Math.max(0,r.rend)/(3*sel)*0.93,tr=tramoDe(mens);
+  out.ok=true;out.mens=mens;out.tr=tr;
+  if(!state.plana){if(state.base>tr.max)out.reg=(state.base-tr.max)*12*TIPO;else if(state.base<tr.min)out.reg=-(tr.min-state.base)*12*TIPO;}
+  return out;
+}
+function tuyoCalc(r,ss){
+  var meses=3*sel,irpf=Math.max(0,r.rend*0.2),reg=(ss.ok?ss.reg:0)*meses/12,pend=0;
+  state.movs.forEach(function(m){if(m.tipo==='ing'&&m.cob===false&&qOf(m.fecha)<=sel)pend+=m.base*(1+m.iva/100)-m.base*m.ret/100;});
+  var tuyo=r.rend-irpf+reg;
+  return {irpf:irpf,reg:reg,tuyo:tuyo,mes:tuyo/meses,pend:pend};
+}
+function addM(f,n){var p=f.split('-'),t=new Date(+p[0],+p[1]-1+n,1),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return new Date(t.getFullYear(),t.getMonth(),Math.min(+p[2],dim));}
+function renderExtra(r){
+  var ss=ssCalc(r),tu=tuyoCalc(r,ss);
+  // lo que realmente es tuyo
+  $('tuLabel').textContent='Desde enero hasta el final del '+sel+'.º trimestre';
+  $('tuBig').textContent=eur.format(tu.tuyo);
+  $('tuMes').textContent='unos '+eur.format(tu.mes)+' al mes';
+  var t=$('cTu');t.textContent='';
+  dlRow(t,'Facturado sin IVA','+'+eur.format(r.ing));
+  dlRow(t,'Gastos (con la cuota que hayas anotado)','−'+eur.format(r.gas));
+  dlRow(t,'IRPF a cuenta (20 %)','−'+eur.format(tu.irpf));
+  if(tu.reg!==0)dlRow(t,tu.reg>0?'Devolución de cuota (estimada)':'Pago de cuota al regularizar (estimado)',(tu.reg>0?'+':'−')+eur.format(Math.abs(tu.reg)));
+  dlRow(t,'Te queda',eur.format(tu.tuyo),true);
+  var pe=$('tuPend');pe.hidden=!(tu.pend>0.005);if(!pe.hidden)pe.textContent='De lo facturado, '+eur.format(tu.pend)+' todavía no los has cobrado.';
+  // cuota de autónomos
+  if(document.activeElement!==$('cBase'))$('cBase').value=state.base.toFixed(2);
+  $('cPlana').checked=state.plana;
+  var d=$('cSS');d.textContent='';var n=$('ssNote');
+  dlRow(d,'Tu cuota mensual ahora',eur.format(ss.cuotaMes));
+  if(!ss.ok){n.textContent='Añade ingresos para estimar tu tramo y la regularización.';}
+  else{
+    dlRow(d,sel<4?'Rendimiento neto mensual (proyección)':'Rendimiento neto mensual',eur.format(ss.mens));
+    dlRow(d,'Tu tramo','Tramo '+ss.tr.n+' de 15');
+    dlRow(d,'Base permitida en tu tramo',eur.format(ss.tr.min)+' – '+eur.format(ss.tr.max));
+    dlRow(d,'Cuota con la base mínima / máxima',eur.format(ss.tr.min*TIPO)+' / '+eur.format(ss.tr.max*TIPO));
+    if(state.plana){dlRow(d,'Regularización','No hay (tarifa plana)',true);n.textContent='Mientras dure la tarifa plana no se regulariza tu cuota.';}
+    else if(ss.reg>0){dlRow(d,'Te devolverían (estimado)',eur.format(ss.reg),true);n.textContent='Cotizas por encima de tu tramo. Puedes bajar la base, hasta seis veces al año, para pagar menos cada mes en vez de esperar la devolución. Esa devolución reduce tus gastos deducibles del año siguiente y puede subirte el IRPF.';}
+    else if(ss.reg<0){dlRow(d,'Pagarías al regularizar (estimado)',eur.format(-ss.reg),true);n.textContent='Cotizas por debajo de la base mínima de tu tramo. Si no la subes, pagarás la diferencia de golpe al cerrar el año. Puedes cambiar la base hasta seis veces al año.';}
+    else{dlRow(d,'Diferencia al regularizar',eur.format(0),true);n.textContent='Tu base encaja con tu tramo. No debería haber diferencia al regularizar.';}
+  }
+  // facturas sin cobrar
+  var pl=$('pdList');pl.textContent='';
+  var pen=state.movs.filter(function(m){return m.tipo==='ing'&&m.cob===false;}).sort(function(a,b){return a.fecha<b.fecha?-1:1;}),tdue=0,tiva=0;
+  pen.forEach(function(m){tdue+=m.base*(1+m.iva/100)-m.base*m.ret/100;tiva+=m.base*m.iva/100;});
+  var lim=penAll?pen.length:3;
+  $('penMore').hidden=pen.length<=3;$('penMore').textContent=penAll?'Ver menos':'Ver las '+(pen.length-3)+' restantes';
+  pen.slice(0,lim).forEach(function(m){
+    var due=m.base*(1+m.iva/100)-m.base*m.ret/100,iva=m.base*m.iva/100;
+    var li=el('li');
+    li.appendChild(el('span','',m.concepto));
+    li.appendChild(el('span','amt',eur.format(due)));
+    li.appendChild(el('span','muted','Emitida el '+dfmt.format(new Date(m.fecha+'T12:00:00'))+(iva>0?' · IVA '+eur.format(iva):'')));
+    var st=el('div','full');
+    if(iva<=0){st.textContent='No lleva IVA: no hay nada que recuperar.';}
+    else{
+      var rec=addM(m.fecha,6),dd=daysTo(rec);
+      if(dd<=0){st.className='full ok';st.style.fontWeight='600';st.textContent='Ya puedes pedir la devolución de '+eur.format(iva)+' de IVA.';}
+      else{st.className='full warn';st.textContent='Podrás pedir la devolución de '+eur.format(iva)+' de IVA el '+dfmt.format(rec)+' ('+(dd===1?'falta 1 día':'faltan '+dd+' días')+').';}
+    }
+    li.appendChild(st);
+    var b=el('button','btn ghost','Marcar como cobrada');b.type='button';b.setAttribute('aria-label','Marcar como cobrada: '+m.concepto);
+    b.addEventListener('click',function(){m.cob=true;m.u=Date.now();save();render();});
+    li.appendChild(b);pl.appendChild(li);
+  });
+  $('pdEmpty').hidden=pen.length>0;
+  $('pdSum').textContent=pen.length?'Te deben '+eur.format(tdue)+'. El IVA de estas facturas ('+eur.format(tiva)+') lo pagas a Hacienda aunque no las cobres.':'';
+}
+
+function render(){
+  var c=calc(),r=c[sel];
+  // trimestres
+  var qs=$('qs');qs.textContent='';
+  for(var q=1;q<=4;q++){(function(q){
+    var b=el('button','',q+'T');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',q===sel?'true':'false');
+    b.addEventListener('click',function(){sel=q;render();});qs.appendChild(b);
+  })(q);}
+  // resumen
+  var iva=Math.max(0,r.r303),irpf=Math.max(0,r.r130),st=status(sel);
+  $('sumLabel').textContent=sel+'.º trimestre de '+Y;
+  $('sumPill').textContent=st.txt;$('sumPill').className=st.cls;
+  $('sumTotal').textContent=eur.format(iva+irpf);
+  $('sumIva').textContent=eur.format(iva);
+  $('sumIvaNote').textContent=r.r303<0?(sel===4?'A tu favor: '+eur.format(-r.r303):'A compensar: '+eur.format(-r.r303)):'A ingresar';
+  $('sumIrpf').textContent=eur.format(irpf);
+  $('sumIrpfNote').textContent=r.r130<=0?'Tus retenciones ya lo cubren':'A ingresar';
+  $('sumDeadline').textContent='Se presenta del '+sfmt.format(opens(sel))+' al '+dfmt.format(deadline(sel))+'.';
+  // lista
+  var list=$('list');list.textContent='';
+  var qtxt=($('srch').value||'').trim().toLowerCase();
+  var ms=state.movs.filter(function(m){return (view==='all'||qOf(m.fecha)===sel)&&(!qtxt||m.concepto.toLowerCase().indexOf(qtxt)>=0);}).sort(function(a,b){return a.fecha<b.fecha?1:-1;});
+  var key=mode+'|'+view+'|'+sel+'|'+qtxt;if(key!==shownKey){shownKey=key;shown=30;}
+  var total=ms.length;ms=ms.slice(0,shown);
+  $('moreBtn').hidden=total<=shown;$('moreBtn').textContent='Ver más ('+(total-shown)+' restantes)';
+  $('listEmpty').hidden=total>0;
+  $('listEmpty').textContent=qtxt?'Ningún movimiento coincide con la búsqueda.':state.movs.length===0?(mode==='real'?'Aún no has anotado nada. Pulsa Añadir para meter tu primera factura o gasto. Si quieres probar la app antes, usa la pantalla demo.':'No hay movimientos. Carga datos inventados o copia los de la real.'):'No hay movimientos en este trimestre. Prueba «Todo el año».';
+  $('listCount').textContent=total?(total+(total===1?' movimiento':' movimientos')+(qtxt?' encontrados':'')+(view==='all'?' en todo el año':' en el '+sel+'.º trimestre')+(total>ms.length?' · se muestran '+ms.length:'')):'';
+  Array.prototype.forEach.call($('vw').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-v')===view?'true':'false');});
+  ms.forEach(function(m){
+    var li=el('li',m.tipo==='ing'?'l-ing':'l-gas');
+    li.appendChild(el('span','',m.concepto));
+    li.appendChild(el('span','amt '+(m.tipo==='ing'?'ing':'gas'),(m.tipo==='ing'?'+':'−')+eur.format(m.base)));
+    var d=new Date(m.fecha+'T12:00:00');
+    li.appendChild(el('span','muted',(view==='all'?qOf(m.fecha)+'T · ':'')+sfmt.format(d)+' · IVA '+m.iva+' %'+(m.tipo==='ing'&&m.ret?' · ret. '+m.ret+' %':'')+(m.tipo==='ing'&&m.cob===false?' · sin cobrar':'')));
+    var x=el('button','x','Quitar');x.type='button';x.setAttribute('aria-label','Quitar '+m.concepto);
+    x.addEventListener('click',function(){tomb(m.id);state.movs=state.movs.filter(function(o){return o.id!==m.id;});save();render();});
+    li.appendChild(x);list.appendChild(li);
+  });
+  // 303
+  var a=$('c303');a.textContent='';
+  dlRow(a,'IVA cobrado a clientes',eur.format(r.rep));
+  dlRow(a,'IVA pagado en gastos','−'+eur.format(r.sop));
+  if(r.comp>0)dlRow(a,'A compensar de trimestres anteriores','−'+eur.format(r.comp));
+  dlRow(a,r.r303>=0?'A ingresar':(sel===4?'A devolver o compensar':'A compensar en el siguiente'),eur.format(Math.abs(r.r303)),true);
+  // 130
+  var b=$('c130');b.textContent='';
+  dlRow(b,'Ingresos acumulados',eur.format(r.ing));
+  dlRow(b,'Gastos acumulados','−'+eur.format(r.gas));
+  dlRow(b,'Rendimiento neto',eur.format(r.rend));
+  dlRow(b,'20 % del rendimiento',eur.format(r.cuota));
+  dlRow(b,'Retenciones que ya te han practicado','−'+eur.format(r.ret));
+  dlRow(b,'Pagado en trimestres anteriores','−'+eur.format(r.prev));
+  dlRow(b,r.r130>0?'A ingresar':'Resultado (no pagas)',eur.format(Math.max(0,r.r130)),true);
+  // calendario
+  var cal=$('cal');cal.textContent='';
+  for(var k=1;k<=4;k++){(function(k){
+    var li=el('li'),s=status(k),t=Math.max(0,c[k].r303)+Math.max(0,c[k].r130);
+    var left=el('div');left.appendChild(el('b','',k+'T · hasta el '+dfmt.format(deadline(k))));
+    left.appendChild(el('div','muted','303 y 130 · '+eur.format(t)));
+    li.appendChild(left);li.appendChild(el('span',s.cls,s.txt));
+    var lab=el('label'),cb=el('input');cb.type='checkbox';cb.id='aviso'+k;cb.checked=!!state.avisos[k];
+    cb.addEventListener('change',function(){state.avisos[k]=cb.checked;save();});
+    lab.htmlFor=cb.id;lab.appendChild(cb);lab.appendChild(document.createTextNode('Avisarme 7 días antes'));
+    li.appendChild(lab);cal.appendChild(li);
+  })(k);}
+  renderExtra(r);
+}
+
+// formulario
+var form=$('form');
+function syncTipo(){$('retWrap').style.visibility=$('tIng').checked?'visible':'hidden';$('cobWrap').style.display=$('tIng').checked?'flex':'none';$('fConcepto').placeholder=$('tIng').checked?'Factura a cliente':'Compra o suscripción';}
+function openForm(o){form.classList.toggle('open',o);$('addBtn').hidden=o;$('fErr').textContent='';
+  if(o){var m=String(sel*3).padStart(2,'0');var t=now.getFullYear()===Y&&Math.floor(now.getMonth()/3)+1===sel?Y+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'):Y+'-'+m+'-01';$('fFecha').value=t;syncTipo();prev();$('fConcepto').focus();}}
+$('addBtn').addEventListener('click',function(){openForm(true);});
+$('cancelBtn').addEventListener('click',function(){openForm(false);});
+function parts(){var imp=parseFloat($('fBase').value),iva=+$('fIva').value;if(!(imp>0))return null;var base=$('mCon').checked?imp/(1+iva/100):imp;base=Math.round(base*10000)/10000;return {base:base,cuota:base*iva/100};}
+function prev(){$('fBaseLab').textContent=$('mCon').checked?'Importe con IVA (€)':'Importe sin IVA (€)';var p=parts();$('fPrev').textContent=p?'Base '+eur.format(p.base)+' · IVA '+eur.format(p.cuota)+' · Total '+eur.format(p.base+p.cuota):'';}
+['fBase','fIva','mSin','mCon'].forEach(function(id){$(id).addEventListener('input',prev);$(id).addEventListener('change',prev);});
+$('tIng').addEventListener('change',syncTipo);$('tGas').addEventListener('change',syncTipo);
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var c=$('fConcepto').value.trim(),pp=parts(),b=pp?pp.base:0,f=$('fFecha').value,err='';
+  if(!c)err='Escribe un concepto.';
+  else if(!(b>0))err='El importe tiene que ser mayor que 0.';
+  else if(!/^2026-\d\d-\d\d$/.test(f))err='Elige una fecha de 2026.';
+  if(err){$('fErr').textContent=err;return;}
+  var ing=$('tIng').checked;
+  state.movs.push({id:'m'+Date.now(),tipo:ing?'ing':'gas',concepto:c,fecha:f,base:b,iva:+$('fIva').value,ret:ing?+$('fRet').value:0,cob:ing?$('fCob').checked:true,u:Date.now()});
+  sel=qOf(f);save();form.reset();openForm(false);render();
+});
+$('resetBtn').addEventListener('click',function(){state={movs:sample(),avisos:{},ver:3,base:933.33,plana:false};save();render();$('modeMsg').textContent='Cargados '+state.movs.length+' movimientos inventados.';});
+$('copyBtn').addEventListener('click',function(){
+  var r=null;try{r=JSON.parse(localStorage.getItem(KEYS.real));}catch(e){}
+  if(!r||!Array.isArray(r.movs)||!r.movs.length){$('modeMsg').textContent='La pantalla real aún no tiene movimientos que copiar.';return;}
+  state={movs:JSON.parse(JSON.stringify(r.movs)),avisos:{},ver:3,base:r.base>0?r.base:933.33,plana:!!r.plana};
+  save();render();$('modeMsg').textContent=(state.movs.length===1?'Copiado 1 movimiento':'Copiados '+state.movs.length+' movimientos')+' de la real. Puedes simular sin tocar la real.';
+});
+Array.prototype.forEach.call($('vw').children,function(b){b.addEventListener('click',function(){view=b.getAttribute('data-v');render();});});
+Array.prototype.forEach.call($('nav').children,function(b){b.addEventListener('click',function(){setTab(b.getAttribute('data-t'));});});
+$('srch').addEventListener('input',render);
+$('penMore').addEventListener('click',function(){penAll=!penAll;render();});
+$('moreBtn').addEventListener('click',function(){shown+=30;render();});
+// borrar todo: dos pulsaciones, porque la página no puede abrir diálogos de confirmación
+var clearT=null,clearBtn=$('clearBtn');
+function clearIdle(){clearTimeout(clearT);clearT=null;clearBtn.textContent='Borrar todo';}
+clearBtn.addEventListener('click',function(){
+  if(clearT){clearIdle();state.movs.forEach(function(m){tomb(m.id);});state.movs=[];save();render();return;}
+  clearBtn.textContent='Pulsa otra vez para borrar';clearT=setTimeout(clearIdle,4000);
+});
+// pantalla demo / pantalla real: dos conjuntos de datos separados
+function renderMode(){
+  var tag=$('modeTag');
+  tag.textContent=mode==='demo'?'Demo con datos de ejemplo':'Tus datos reales · solo en este dispositivo';
+  tag.className='tag'+(mode==='real'?' real':'');
+  document.body.setAttribute('data-mode',mode);document.title=mode==='demo'?'DEMO · Mi Autónomo':'Mi Autónomo';$('sumDemo').hidden=mode!=='demo';
+  $('resetBtn').hidden=mode!=='demo';$('copyBtn').hidden=mode!=='demo';
+  Array.prototype.forEach.call($('mode').children,function(b){b.setAttribute('aria-selected',b.getAttribute('data-m')===mode?'true':'false');});
+}
+function setMode(m){
+  if(m===mode)return;
+  save();clearIdle();mode=m;KEY=KEYS[m];
+  try{localStorage.setItem(MKEY,m);}catch(e){}
+  state=load()||fresh();
+  if(!state.avisos)state.avisos={};
+  if(!(state.base>0))state.base=933.33;
+  state.plana=!!state.plana;migrate();
+  openForm(false);pdfMsg.textContent='';$('modeMsg').textContent='';renderMode();render();
+}
+Array.prototype.forEach.call($('mode').children,function(b){b.addEventListener('click',function(){setMode(b.getAttribute('data-m'));});});
+// escanear con foto: lector de texto gratuito que se ejecuta en el propio navegador, sin IA
+var scanBtn=$('scanBtn'),fileIn=$('fileIn'),scanMsg=$('scanMsg'),worker=null;
+function amts(line){var out=[],re=/(\d{1,3}(?:[.\s]\d{3})+|\d+)\s?[,.]\s?(\d{2})(?!\d)/g,m;while((m=re.exec(line))){out.push(parseFloat(m[1].replace(/[.\s]/g,'')+'.'+m[2]));}return out;}
+function parseTicket(text){
+  var lines=text.split(/\n/).map(function(l){return l.trim();}).filter(Boolean),r={concepto:'',fecha:null,base:null,total:null,iva:null},all=[],tot=[];
+  lines.forEach(function(l){var a=amts(l);all=all.concat(a);if(/total|importe|a\s*pagar/i.test(l)&&!/sub\s*-?\s*total|base/i.test(l))tot=tot.concat(a);
+    if(r.base===null&&/base/i.test(l)&&a.length)r.base=Math.max.apply(null,a);});
+  if(tot.length)r.total=Math.max.apply(null,tot);else if(all.length)r.total=Math.max.apply(null,all);
+  if(r.base!==null&&r.total!==null&&r.base>=r.total){var c=amts(lines.filter(function(l){return /base/i.test(l);}).join(' ')).filter(function(x){return x<r.total;});r.base=c.length?Math.max.apply(null,c):null;}
+  var iv=text.match(/i\.?\s?v\.?\s?a\.?[^\n%]{0,14}?(21|10|4)\s*(?:[,.]0{1,2})?\s*%/i)||text.match(/(?:^|[^\d,.])(21|10|4)\s*(?:[,.]0{1,2})?\s*%/);
+  if(iv)r.iva=+iv[1];
+  else if(r.base&&r.total){var p=(r.total/r.base-1)*100;[21,10,4,0].forEach(function(t){if(Math.abs(p-t)<0.6)r.iva=t;});}
+  var f=text.match(/(?:^|\D)(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?!\d)/);
+  if(f){var d=+f[1],mo=+f[2],y=+f[3];if(y<100)y+=2000;if(d>=1&&d<=31&&mo>=1&&mo<=12)r.fecha=y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+  for(var i=0;i<lines.length;i++){var cl=lines[i].replace(/[^0-9A-Za-zÀ-ÿ&.,' -]/g,'').replace(/\s+/g,' ').trim();if((cl.match(/[A-Za-zÀ-ÿ]/g)||[]).length>=4&&!/factura|ticket|tique|simplificada|nif|cif/i.test(cl)){r.concepto=cl.slice(0,40);break;}}
+  return r;
+}
+window.__parseTicket=parseTicket;
+function shrink(file){
+  if(!window.createImageBitmap)return Promise.resolve(file);
+  return createImageBitmap(file).then(function(bm){var k=Math.min(1,1800/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return cv;},function(){return file;});
+}
+function getWorker(){
+  if(!worker){var base=new URL('ocr/',document.baseURI).href;
+    worker=Tesseract.createWorker('spa',1,{workerPath:base+'w.js',corePath:base,langPath:base,workerBlobURL:false,cacheMethod:'none',
+      logger:function(m){if(m.status==='recognizing text')scanMsg.textContent='Leyendo la foto… '+Math.round(m.progress*100)+' %';}});
+    worker.catch(function(){worker=null;});}
+  return worker;
+}
+if(window.Tesseract){scanBtn.hidden=false;fileIn.accept='image/*';}
+scanBtn.addEventListener('click',function(){scanMsg.textContent='';fileIn.click();});
+fileIn.addEventListener('change',function(){
+  var file=fileIn.files&&fileIn.files[0];if(!file)return;
+  scanBtn.disabled=true;scanMsg.textContent='Preparando el lector… la primera vez tarda un poco.';
+  Promise.all([getWorker(),shrink(file)]).then(function(a){return a[0].recognize(a[1]);}).then(function(res){
+    var d=parseTicket((res&&res.data&&res.data.text)||'');
+    if(d.total===null&&d.base===null){scanMsg.textContent='No se ha encontrado ningún importe. Prueba con una foto más nítida y recta.';return;}
+    openForm(true);$('tGas').checked=true;syncTipo();
+    $('fConcepto').value=d.concepto;
+    if(d.iva!==null)$('fIva').value=String(d.iva);
+    if(d.total>0){$('mCon').checked=true;$('fBase').value=d.total.toFixed(2);}else{$('mSin').checked=true;$('fBase').value=d.base.toFixed(2);}
+    var okF=/^2026-\d\d-\d\d$/.test(String(d.fecha||''));if(okF)$('fFecha').value=d.fecha;
+    prev();scanMsg.textContent='Datos leídos de la foto. El lector gratuito se equivoca a veces: revísalos antes de guardar.'+(okF?'':' La fecha no se ha leído o no es de 2026.');
+  },function(){scanMsg.textContent='No se ha podido leer la foto. Vuelve a intentarlo.';}).then(function(){scanBtn.disabled=false;fileIn.value='';});
+});
+// PDF
+function num(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/ /g,' ')+' EUR';}
+function buildPdf(){
+  var c=calc(),r=c[sel],doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),y=20,L=18,R=192;
+  function need(h){if(y+h>282){doc.addPage();y=20;}}
+  function title(t,rgb){need(14);y+=4;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(rgb[0],rgb[1],rgb[2]);doc.text(t,L,y);y+=2;doc.setDrawColor(rgb[0],rgb[1],rgb[2]);doc.setLineWidth(.5);doc.line(L,y,R,y);y+=7;doc.setTextColor(26,34,51);}
+  function line(a,b,bold){need(7);doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(10.5);doc.text(String(a),L,y);doc.text(String(b),R,y,{align:'right'});y+=6.5;}
+  var iva=Math.max(0,r.r303),irpf=Math.max(0,r.r130);
+  doc.setFillColor(228,233,246);doc.rect(0,0,210,34,'F');
+  doc.setTextColor(26,34,51);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Mi Autónomo',L,15);if(mode==='demo'){doc.setFontSize(10);doc.text('DEMO · datos de ejemplo',R,15,{align:'right'});doc.setFontSize(18);}
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(sel+'.º trimestre de '+Y+' · presentar hasta el '+dfmt.format(deadline(sel)),L,24);
+  doc.setTextColor(26,34,51);y=44;
+  line('Total a apartar para Hacienda',num(iva+irpf),true);
+  var ss=ssCalc(r),tu=tuyoCalc(r,ss);
+  title('Lo que realmente es tuyo (desde enero)',[63,111,207]);
+  line('Facturado sin IVA',num(r.ing));line('Gastos','-'+num(r.gas));line('IRPF a cuenta (20 %)','-'+num(tu.irpf));
+  if(tu.reg!==0)line(tu.reg>0?'Devolución de cuota (estimada)':'Pago de cuota (estimado)',(tu.reg>0?'+':'-')+num(Math.abs(tu.reg)));
+  line('Te queda',num(tu.tuyo),true);
+  title('Modelo 303 · IVA',[122,63,181]);
+  line('IVA cobrado a clientes',num(r.rep));line('IVA pagado en gastos','-'+num(r.sop));
+  if(r.comp>0)line('A compensar de trimestres anteriores','-'+num(r.comp));
+  line(r.r303>=0?'A ingresar':'A compensar o devolver',num(Math.abs(r.r303)),true);
+  title('Modelo 130 · pago a cuenta de IRPF (acumulado desde enero)',[194,86,10]);
+  line('Ingresos acumulados',num(r.ing));line('Gastos acumulados','-'+num(r.gas));line('Rendimiento neto',num(r.rend));
+  line('20 % del rendimiento',num(r.cuota));line('Retenciones ya practicadas','-'+num(r.ret));line('Pagado en trimestres anteriores','-'+num(r.prev));
+  line('A ingresar',num(irpf),true);
+  title('Tu cuota de autónomos (estimación)',[31,111,176]);
+  line('Base actual y cuota mensual',num(state.base)+' · '+num(ss.cuotaMes));
+  if(ss.ok){line('Tramo '+ss.tr.n+' de 15 · base permitida',num(ss.tr.min)+' - '+num(ss.tr.max));line(state.plana?'Regularización':(ss.reg>0?'Te devolverían (estimado)':ss.reg<0?'Pagarías (estimado)':'Diferencia al regularizar'),state.plana?'Tarifa plana':num(Math.abs(ss.reg)),true);}
+  else line('Sin ingresos para estimar','');
+  title('Facturas y gastos del trimestre',[31,122,77]);
+  var ms=state.movs.filter(function(m){return qOf(m.fecha)===sel;}).sort(function(a,b){return a.fecha<b.fecha?-1:1;});
+  if(!ms.length)line('Sin movimientos','');
+  ms.forEach(function(m){
+    var f=m.fecha.slice(8,10)+'/'+m.fecha.slice(5,7),t=doc.splitTextToSize(f+'  '+(m.tipo==='ing'?'Ingreso':'Gasto')+' · '+m.concepto+' · IVA '+m.iva+' %'+(m.tipo==='ing'&&m.ret?' · ret. '+m.ret+' %':''),125)[0];
+    line(t,(m.tipo==='ing'?'+':'-')+num(m.base));
+  });
+  need(16);y+=6;doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(92,102,122);
+  doc.text(doc.splitTextToSize((mode==='demo'?'Cálculo orientativo generado por una demo con datos de ejemplo. ':'Cálculo orientativo. ')+'No sustituye a la presentación oficial de los modelos ni al asesoramiento de un gestor.',R-L),L,y);
+  return doc.output('arraybuffer');
+}
+function buildXlsx(){
+  var X=window.XLSX,c=calc(),r=c[sel],ss=ssCalc(r),tu=tuyoCalc(r,ss),wb=X.utils.book_new(),EUR='#,##0.00 "€"';
+  function fmt(ws,cols,from){var rg=X.utils.decode_range(ws['!ref']);for(var R=from;R<=rg.e.r;R++){cols.forEach(function(C){var a=ws[X.utils.encode_cell({r:R,c:C})];if(a&&a.t==='n'){a.z=EUR;a.v=Math.round(a.v*100)/100;}});}}
+  // hoja Resumen
+  var rs=[['Mi Autónomo · ejercicio '+Y+(mode==='demo'?' · DEMO (datos de ejemplo)':'')],[],
+    ['Trimestre','Ingresos acumulados','Gastos acumulados','Rendimiento neto acumulado','IVA cobrado (trim.)','IVA pagado (trim.)','Modelo 303 (resultado)','Modelo 130 (resultado)','Plazo límite']];
+  for(var q=1;q<=4;q++){var n=rs.length+1,k=c[q];
+    rs.push([q+'T',k.ing,k.gas,{t:'n',v:k.rend,f:'B'+n+'-C'+n},k.rep,k.sop,k.r303,k.r130,dfmt.format(deadline(q))]);}
+  var a0=rs.length;
+  rs.push([],['Lo que realmente es tuyo (desde enero hasta el '+sel+'T)'],
+    ['Facturado sin IVA',r.ing],['Gastos',-r.gas],['IRPF a cuenta (20 %)',-tu.irpf],
+    [tu.reg>=0?'Devolución de cuota (estimada)':'Pago de cuota (estimado)',tu.reg],['Te queda',tu.tuyo],['Al mes',tu.mes],
+    ['Pendiente de cobrar (con IVA)',tu.pend],[],
+    ['Base de cotización actual (mes)',state.base],['Cuota mensual estimada',ss.cuotaMes]);
+  if(ss.ok)rs.push(['Regularización de cuota (estimada)',state.plana?0:ss.reg]);
+  rs.push([],['Cálculo orientativo. No sustituye a la presentación oficial de los modelos ni al asesoramiento de un gestor.']);
+  var w1=X.utils.aoa_to_sheet(rs);fmt(w1,[1,2,3,4,5,6,7],3);
+  w1['!cols']=[{wch:38},{wch:20},{wch:18},{wch:26},{wch:18},{wch:18},{wch:22},{wch:22},{wch:16}];
+  X.utils.book_append_sheet(wb,w1,'Resumen');
+  // hoja Movimientos
+  var ms=state.movs.slice().sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;});
+  var mv=[['Fecha','Trimestre','Tipo','Concepto','Base sin IVA','IVA %','IVA €','Retención %','Retención €','Total','Cobrada']];
+  ms.forEach(function(m,i){var n=i+2,ing=m.tipo==='ing',iva=m.base*m.iva/100,ret=ing?m.base*m.ret/100:0;
+    mv.push([m.fecha,qOf(m.fecha)+'T',ing?'Ingreso':'Gasto',m.concepto,m.base,m.iva,{t:'n',v:iva,f:'E'+n+'*F'+n+'/100'},ing?m.ret:0,{t:'n',v:ret,f:'E'+n+'*H'+n+'/100'},{t:'n',v:m.base+iva-ret,f:'E'+n+'+G'+n+'-I'+n},ing?(m.cob===false?'No':'Sí'):'—']);});
+  var w2=X.utils.aoa_to_sheet(mv);fmt(w2,[4,6,8,9],1);
+  w2['!cols']=[{wch:12},{wch:10},{wch:9},{wch:34},{wch:14},{wch:7},{wch:12},{wch:12},{wch:12},{wch:14},{wch:9}];
+  w2['!autofilter']={ref:w2['!ref']};
+  X.utils.book_append_sheet(wb,w2,'Movimientos');
+  return X.write(wb,{bookType:'xlsx',type:'array'});
+}
+var dl=null,pdfBtn=$('pdfBtn'),xlsBtn=$('xlsBtn'),pdfMsg=$('pdfMsg');
+function showDl(d){dl=d;if(d){pdfBtn.hidden=false;xlsBtn.hidden=false;$('pdfBtn2').hidden=false;$('xlsBtn2').hidden=false;$('tplBtn').hidden=false;}}
+function webSave(o){return new Promise(function(res){
+  var b=new Blob([o.data],{type:/\.pdf$/.test(o.filename)?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);res();});}
+if(window.claude&&window.claude.use){window.claude.use('downloads').then(showDl).catch(function(){});}
+else{showDl({save:webSave});}
+function setMsg(t){pdfMsg.textContent=t;$('modeMsg').textContent=t;}
+function saveFile(build,name,lib,libName,okMsg){
+  setMsg('');
+  if(!dl)return;
+  if(!window[lib]){setMsg('No se ha podido cargar el generador de '+libName+'. Recarga la página.');return;}
+  var data;
+  try{data=build();}catch(e){setMsg('No se ha podido crear el archivo de '+libName+'.');return;}
+  dl.save({filename:name,data:data}).then(function(){setMsg(okMsg);},function(e){
+    var c=e&&e.code;
+    setMsg(c==='declined'?'Descarga cancelada.':c==='host_unavailable'?'Esta app no puede guardar archivos. Abre la página en un navegador o en un ordenador.':c==='rate_limited'?'Espera un momento y vuelve a intentarlo.':'No se puede descargar desde esta vista.');
+  });
+}
+function doPdf(){saveFile(buildPdf,'Mi-Autonomo-'+(mode==='demo'?'demo-':'')+sel+'T-'+Y+'.pdf','jspdf','PDF','PDF guardado.');}
+pdfBtn.addEventListener('click',doPdf);$('pdfBtn2').addEventListener('click',doPdf);
+
+// plantilla e importación desde Excel
+function buildTemplate(){
+  var X=window.XLSX,wb=X.utils.book_new();
+  var h=['Fecha','Tipo','Concepto','Base sin IVA','IVA %','Retención %','Cobrada'];
+  var w=X.utils.aoa_to_sheet([h,
+    ['2026-03-15','Ingreso','EJEMPLO factura a cliente (borra esta fila)',1000,21,15,'Sí'],
+    ['2026-03-20','Gasto','EJEMPLO material de oficina (borra esta fila)',50,21,0,'Sí']]);
+  w['!cols']=[{wch:12},{wch:10},{wch:44},{wch:14},{wch:8},{wch:12},{wch:9}];
+  X.utils.book_append_sheet(wb,w,'Movimientos');
+  var i=X.utils.aoa_to_sheet([['Cómo rellenar la plantilla'],[],
+    ['Fecha','Día del movimiento. Formato 2026-03-15, 15/03/2026 o una fecha de Excel. Solo del ejercicio '+Y+'.'],
+    ['Tipo','Ingreso o Gasto.'],
+    ['Concepto','Texto libre: cliente, proveedor o descripción.'],
+    ['Base sin IVA','Importe sin IVA, en euros.'],
+    ['IVA %','21, 10, 4 o 0. Si lo dejas vacío se usa 21.'],
+    ['Retención %','Solo ingresos: 15 (7 al inicio de la actividad) o 0. Si lo dejas vacío se usa 0.'],
+    ['Cobrada','Solo ingresos: Sí o No. Si lo dejas vacío se entiende que sí.'],[],
+    ['Borra las filas de ejemplo antes de importar (las que empiezan por EJEMPLO se ignoran). Los movimientos repetidos no se duplican.'],
+    ['También puedes importar el Excel que descargas desde esta app.']]);
+  i['!cols']=[{wch:16},{wch:90}];
+  X.utils.book_append_sheet(wb,i,'Instrucciones');
+  return X.write(wb,{bookType:'xlsx',type:'array'});
+}
+function normH(t){return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9%€ ]/g,'').trim();}
+function numOf(v){
+  if(typeof v==='number')return v;
+  if(v==null)return NaN;
+  var t=String(v).replace(/[€%\s]/g,'');
+  if(t==='')return NaN;
+  if(t.indexOf(',')>=0)t=t.replace(/\./g,'').replace(',','.');
+  return +t;
+}
+function dateOf(v){
+  var X=window.XLSX,y,m,d,t;
+  if(typeof v==='number'){var o=X.SSF.parse_date_code(v);if(!o)return null;y=o.y;m=o.m;d=o.d;}
+  else if(v instanceof Date){y=v.getFullYear();m=v.getMonth()+1;d=v.getDate();}
+  else{t=String(v==null?'':v).trim();var a=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t),b=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(t);
+    if(a){y=+a[1];m=+a[2];d=+a[3];}else if(b){d=+b[1];m=+b[2];y=+b[3];}else return null;}
+  var dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;
+  return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);
+}
+function importRows(rows){
+  var res={ok:0,dup:0,err:[]},seen={};
+  state.movs.forEach(function(m){seen[m.fecha+'|'+m.tipo+'|'+m.concepto.toLowerCase()+'|'+m.base]=1;});
+  if(!rows.length)return res;
+  var hd=rows[0].map(normH),col={};
+  hd.forEach(function(h,i){
+    if(h==='fecha')col.f=i;else if(h==='tipo')col.t=i;else if(h==='concepto')col.c=i;
+    else if(h.indexOf('base')===0)col.b=i;else if(h==='iva %'||h==='iva')col.i=i;
+    else if(h.indexOf('retencion')===0&&h.indexOf('%')>0)col.r=i;else if(h==='cobrada')col.k=i;
+  });
+  if(col.f==null||col.t==null||col.b==null){res.err.push('No encuentro las columnas Fecha, Tipo y Base sin IVA en la primera fila.');return res;}
+  for(var n=1;n<rows.length;n++){
+    var r=rows[n],ln=n+1;
+    if(!r||r.every(function(x){return x===''||x==null;}))continue;
+    var conc=String(col.c!=null&&r[col.c]!=null?r[col.c]:'').trim();
+    if(/^ejemplo/i.test(conc))continue;
+    var f=dateOf(r[col.f]);if(!f){res.err.push('Fila '+ln+': fecha no válida.');continue;}
+    if(+f.slice(0,4)!==Y){res.err.push('Fila '+ln+': solo se admite el ejercicio '+Y+'.');continue;}
+    var tp=normH(r[col.t]),tipo=/^(ing|fact|venta)/.test(tp)?'ing':/^(gas|compra)/.test(tp)?'gas':null;
+    if(!tipo){res.err.push('Fila '+ln+': el tipo debe ser Ingreso o Gasto.');continue;}
+    var base=numOf(r[col.b]);if(!(base>0)){res.err.push('Fila '+ln+': la base debe ser un número mayor que 0.');continue;}
+    var iva=col.i!=null?numOf(r[col.i]):NaN;if(isNaN(iva))iva=21;
+    if(iva<0||iva>30){res.err.push('Fila '+ln+': IVA no válido.');continue;}
+    var ret=tipo==='ing'&&col.r!=null?numOf(r[col.r]):0;if(isNaN(ret))ret=0;
+    var cob=true;if(tipo==='ing'&&col.k!=null){var k=normH(r[col.k]);if(k==='no'||k==='n')cob=false;}
+    base=Math.round(base*100)/100;
+    if(!conc)conc=tipo==='ing'?'Ingreso importado':'Gasto importado';
+    var key=f+'|'+tipo+'|'+conc.toLowerCase()+'|'+base;
+    if(seen[key]){res.dup++;continue;}
+    seen[key]=1;
+    state.movs.push({id:'i'+Date.now()+'_'+n,tipo:tipo,concepto:conc,fecha:f,base:base,iva:iva,ret:ret,cob:cob,u:Date.now()});res.ok++;
+  }
+  return res;
+}
+$('impBtn').addEventListener('click',function(){setMsg('');$('impFile').value='';$('impFile').click();});
+$('impFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  if(!window.XLSX){setMsg('No se ha podido cargar el lector de Excel. Recarga la página.');return;}
+  var rd=new FileReader();
+  rd.onerror=function(){setMsg('No se ha podido leer el archivo.');};
+  rd.onload=function(){
+    var res;
+    try{
+      var wb=window.XLSX.read(rd.result,{type:'array'});
+      var nm=wb.SheetNames.filter(function(x){return normH(x)==='movimientos';})[0]||wb.SheetNames[0];
+      var rows=window.XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});
+      res=importRows(rows);
+    }catch(e){setMsg('No se ha podido leer ese archivo. Usa un Excel (.xlsx) o la plantilla.');return;}
+    if(res.ok){save();render();}
+    var t=res.ok?('Importados '+res.ok+(res.ok===1?' movimiento':' movimientos')+'.'):'No se ha importado ningún movimiento.';
+    if(res.dup)t+=' '+res.dup+' repetidos omitidos.';
+    if(res.err.length)t+=' '+res.err.length+(res.err.length===1?' fila con error: ':' filas con error: ')+res.err.slice(0,3).join(' ')+(res.err.length>3?' …':'');
+    setMsg(t);
+  };
+  rd.readAsArrayBuffer(f);
+});
+$('tplBtn').addEventListener('click',function(){saveFile(buildTemplate,'Mi-Autonomo-plantilla-importar.xlsx','XLSX','Excel','Plantilla guardada.');});
+function doXls(){saveFile(buildXlsx,'Mi-Autonomo-'+(mode==='demo'?'demo-':'')+Y+'.xlsx','XLSX','Excel','Excel guardado.');}
+xlsBtn.addEventListener('click',doXls);$('xlsBtn2').addEventListener('click',doXls);
+$('cBase').addEventListener('input',function(){var v=parseFloat(this.value);if(v>=653.59&&v<=5101.2){state.base=Math.round(v*100)/100;state.bu=Date.now();save();$('cBaseErr').textContent='';render();}else{$('cBaseErr').textContent='La base va de 653,59 a 5.101,20 € al mes.';}});
+$('cPlana').addEventListener('change',function(){state.plana=this.checked;state.bu=Date.now();save();render();});
+
+// sincronización con la cuenta de Google del usuario (Drive, carpeta privada de la app)
+function tomb(id){if(!state.del)state.del={};state.del[id]=Date.now();}
+function accUi(){
+  var on=!!GCLIENT,linked=false;try{linked=localStorage.getItem('ma-google')==='1';}catch(e){}
+  var live=tok&&Date.now()<tokExp;
+  $('accIn').hidden=!on||live;$('accIn').textContent=linked?'Reconectar con Google':'Entrar con Google';
+  $('accSync').hidden=!live;$('accOut').hidden=!(linked||live);
+  $('accTxt').textContent=!on?'Sincronización con Google no disponible en esta versión. Tus datos se guardan solo en este dispositivo; usa el Excel para copiarlos.':
+    live?'Conectado. Tus datos se guardan en una carpeta privada de tu Google Drive y se ven igual en tu móvil y en tu ordenador.':
+    linked?'Cuenta vinculada. Pulsa Reconectar para seguir sincronizando.':'Entra con tu cuenta de Google para ver tus datos en el móvil y en el ordenador. Se guardan en tu Drive, en una carpeta que solo usa esta app.';
+}
+function loadGis(cb){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return cb();
+  var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.onload=cb;
+  sc.onerror=function(){$('accMsg').textContent='No se ha podido cargar el acceso de Google. Revisa tu conexión.';};
+  document.head.appendChild(sc);
+}
+function getToken(interactive,cb){
+  if(tok&&Date.now()<tokExp)return cb(true);
+  loadGis(function(){
+    if(!tokClient)tokClient=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:'https://www.googleapis.com/auth/drive.appdata',callback:function(r){
+      if(r&&r.access_token){tok=r.access_token;tokExp=Date.now()+Math.max(60,(r.expires_in||3600)-60)*1000;try{localStorage.setItem('ma-google','1');}catch(e){}accUi();tokClient._cb&&tokClient._cb(true);}
+      else{tokClient._cb&&tokClient._cb(false);}
+    },error_callback:function(){tokClient._cb&&tokClient._cb(false);}});
+    tokClient._cb=cb;tokClient.requestAccessToken({prompt:interactive?'':'none'});
+  });
+}
+function gfetch(url,o){
+  o=o||{};o.headers=Object.assign({Authorization:'Bearer '+tok},o.headers||{});
+  return fetch(url,o).then(function(r){if(r.status===401){tok=null;accUi();throw new Error('auth');}if(!r.ok)throw new Error('http '+r.status);return r;});
+}
+function payload(){return JSON.stringify({v:1,movs:state.movs,del:state.del||{},base:state.base,plana:!!state.plana,bu:state.bu||0,updated:Date.now()});}
+function mergeRemote(rem){
+  var del={},k;
+  [rem.del||{},state.del||{}].forEach(function(d){for(k in d)del[k]=Math.max(del[k]||0,d[k]);});
+  var by={};
+  (rem.movs||[]).concat(state.movs).forEach(function(m){var o=by[m.id];if(!o||(m.u||0)>=(o.u||0))by[m.id]=m;});
+  state.movs=Object.keys(by).map(function(i){return by[i];}).filter(function(m){return !(del[m.id]&&del[m.id]>=(m.u||0));});
+  state.del=del;
+  if((rem.bu||0)>(state.bu||0)&&rem.base>0){state.base=rem.base;state.plana=!!rem.plana;state.bu=rem.bu;}
+}
+function syncNow(manual){
+  if(mode!=='real'||syncBusy||!GCLIENT)return;
+  if(!(tok&&Date.now()<tokExp)){if(manual)getToken(true,function(ok){if(ok)syncNow(false);else $('accMsg').textContent='No se ha podido conectar con Google.';});else $('accMsg').textContent='Sesión de Google caducada. Pulsa Reconectar para sincronizar.';return;}
+  syncBusy=true;$('accMsg').textContent='Sincronizando…';
+  var q=encodeURIComponent("name='"+FILE+"'");
+  gfetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+q).then(function(r){return r.json();}).then(function(j){
+    var f=j.files&&j.files[0];
+    if(!f)return null;
+    return gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media').then(function(r){return r.json();}).then(function(rem){return {id:f.id,rem:rem};});
+  }).then(function(x){
+    if(mode!=='real')throw new Error('mode');
+    if(x&&x.rem&&Array.isArray(x.rem.movs)){inMerge=true;try{mergeRemote(x.rem);save();}finally{inMerge=false;}render();}
+    var body=payload();
+    if(x)return gfetch('https://www.googleapis.com/upload/drive/v3/files/'+x.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
+    var bd='ma'+Date.now(),meta=JSON.stringify({name:FILE,parents:['appDataFolder']});
+    return gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},
+      body:'--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+bd+'--'});
+  }).then(function(){
+    var d=new Date();$('accMsg').textContent='Sincronizado a las '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+'.';
+  }).catch(function(e){
+    $('accMsg').textContent=e&&e.message==='auth'?'Sesión de Google caducada. Pulsa Reconectar.':e&&e.message==='mode'?'':'No se ha podido sincronizar. Los datos siguen guardados en este dispositivo.';
+  }).then(function(){syncBusy=false;accUi();});
+}
+function schedSync(){
+  if(mode!=='real'||!GCLIENT||!(tok&&Date.now()<tokExp))return;
+  clearTimeout(syncTimer);syncTimer=setTimeout(function(){syncNow(false);},2500);
+}
+$('accIn').addEventListener('click',function(){$('accMsg').textContent='';getToken(true,function(ok){if(ok)syncNow(false);else $('accMsg').textContent='No se ha podido conectar con Google.';});});
+$('accSync').addEventListener('click',function(){syncNow(true);});
+$('accOut').addEventListener('click',function(){
+  try{if(tok&&window.google&&google.accounts)google.accounts.oauth2.revoke(tok,function(){});}catch(e){}
+  tok=null;tokExp=0;try{localStorage.removeItem('ma-google');}catch(e){}
+  $('accMsg').textContent='Sesión cerrada. Tus datos siguen en este dispositivo.';accUi();
+});
+accUi();
+setTab('res');renderMode();render();
+})();
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script></body>
+</html>
